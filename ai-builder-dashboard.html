@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Automation Roadmap — Oliver Geary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brevium-crimson-red:#B02425;
+    --brevium-deep-maroon:#4A0911;
+    --brevium-deep-navy:#002138;
+    --brevium-near-black:#1A1A1A;
+    --brevium-body-gray:#5A5A5A;
+    --brevium-white:#FFFFFF;
+    --brevium-section-wash:#F5F7FA;
+    --good:#1c7a4d; --warn:#b3720a; --danger:var(--brevium-crimson-red);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--brevium-white); color:var(--brevium-body-gray);
+    font-family:'Nunito Sans', system-ui, -apple-system, sans-serif;
+    line-height:1.5; font-size:16px;
+  }
+  .wrap{max-width:1280px; margin:0 auto; padding:0 28px 80px;}
+  .announcement-bar{
+    background:var(--brevium-deep-maroon); color:var(--brevium-white);
+    text-align:center; font-size:13px; padding:8px 16px; letter-spacing:.03em;
+  }
+  header.top{
+    padding:48px 28px 32px; background:var(--brevium-white);
+    border-bottom:1px solid rgba(0,0,0,0.08);
+  }
+  header.top .inner{max-width:1280px; margin:0 auto;}
+  .eyebrow{color:var(--brevium-crimson-red); font-size:13px; letter-spacing:.08em; text-transform:uppercase; font-weight:700;}
+  h1{font-size:40px; margin:8px 0 6px; font-weight:800; color:var(--brevium-near-black); line-height:1.1;}
+  .sub{color:var(--brevium-body-gray); font-size:16px;}
+  .goal-pill{
+    display:inline-flex; align-items:center; gap:8px; margin-top:16px;
+    background:var(--brevium-white); border:1px solid rgba(0,0,0,0.12); border-radius:100px;
+    padding:10px 20px; font-size:14px; color:var(--brevium-near-black); font-weight:600;
+  }
+  .goal-pill b{color:var(--brevium-crimson-red);}
+  .audit-link{
+    display:inline-flex; align-items:center; gap:6px; margin-top:16px; margin-left:10px;
+    background:none; border:1px solid rgba(0,0,0,0.12); border-radius:100px;
+    padding:10px 20px; font-size:14px; color:var(--brevium-deep-navy); font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .audit-link:hover{background:var(--brevium-section-wash);}
+  .insights{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px;}
+  @media (max-width:820px){ .insights{grid-template-columns:1fr;} }
+  .insight-card{
+    background:var(--brevium-section-wash); border:1px solid rgba(0,0,0,0.06); border-radius:16px; padding:18px 20px;
+    font-size:14px; color:var(--brevium-near-black);
+  }
+  .insight-card .num{color:var(--brevium-crimson-red); font-weight:800; font-size:13px; display:block; margin-bottom:6px;}
+
+  section.board{padding:40px 0;}
+  h2{font-size:24px; margin:0 0 20px; font-weight:700; color:var(--brevium-deep-navy);}
+
+  .board-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; align-items:start;}
+  @media (max-width:980px){ .board-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:600px){ .board-grid{grid-template-columns:1fr;} }
+
+  .column{
+    background:var(--brevium-section-wash); border-radius:16px; padding:14px; min-height:200px;
+  }
+  .column.dragover{ background:#eaf0f6; outline:2px dashed var(--brevium-crimson-red); outline-offset:-2px; }
+  .column-title{
+    display:flex; align-items:center; justify-content:space-between;
+    font-weight:800; font-size:14px; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--brevium-deep-navy); padding:4px 6px 12px;
+  }
+  .column-count{
+    background:var(--brevium-white); border-radius:100px; padding:2px 9px; font-size:12px; color:var(--brevium-body-gray); font-weight:700;
+  }
+  .card-list{display:flex; flex-direction:column; gap:10px; min-height:40px;}
+
+  .kcard{
+    background:var(--brevium-white); border:1px solid rgba(0,0,0,0.08); border-radius:14px; padding:14px 16px;
+    cursor:grab; box-shadow:0 1px 2px rgba(0,0,0,0.03);
+  }
+  .kcard.dragging{opacity:.4;}
+  .kcard-title{font-weight:700; font-size:14.5px; color:var(--brevium-near-black); margin-bottom:4px;}
+  .kcard-desc{font-size:13px; color:var(--brevium-body-gray); margin-bottom:10px;}
+  .tag{font-size:11px; padding:4px 12px; border-radius:100px; border:1px solid rgba(0,0,0,0.12); color:var(--brevium-body-gray); font-weight:600; display:inline-block;}
+  .tag.effort-quick{border-color:var(--good); color:var(--good);}
+  .tag.effort-medium{border-color:var(--warn); color:var(--warn);}
+  .tag.effort-big{border-color:var(--danger); color:var(--danger);}
+
+  .add-card-btn{
+    width:100%; margin-top:10px; background:var(--brevium-white); border:1px dashed rgba(0,0,0,0.2);
+    border-radius:12px; padding:10px; font-size:13px; font-weight:700; color:var(--brevium-crimson-red);
+    cursor:pointer; font-family:inherit;
+  }
+  .add-card-btn:hover{background:var(--brevium-white); border-color:var(--brevium-crimson-red);}
+
+  .add-form{
+    background:var(--brevium-white); border:1px solid rgba(0,0,0,0.1); border-radius:12px; padding:12px; margin-top:10px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .add-form input, .add-form select{
+    font-family:inherit; font-size:13px; padding:8px 10px; border:1px solid rgba(0,0,0,0.15); border-radius:8px; color:var(--brevium-near-black);
+  }
+  .add-form .row{display:flex; gap:8px;}
+  .add-form .row button{flex:1;}
+  .btn-primary{
+    background:var(--brevium-crimson-red); color:var(--brevium-white); border:none; border-radius:100px;
+    padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+  .btn-secondary{
+    background:none; color:var(--brevium-body-gray); border:1px solid rgba(0,0,0,0.15); border-radius:100px;
+    padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+
+  /* modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:50; padding:24px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--brevium-white); border-radius:16px; max-width:820px; width:100%; max-height:85vh; overflow-y:auto; padding:32px;
+    position:relative;
+  }
+  .modal-close{
+    position:absolute; top:20px; right:20px; background:var(--brevium-section-wash); border:none; border-radius:100px;
+    width:32px; height:32px; font-size:16px; cursor:pointer; color:var(--brevium-near-black); font-weight:700;
+  }
+  .modal-box h2{margin-top:0;}
+  .modal-box .section-sub{color:var(--brevium-body-gray); font-size:13.5px; margin-bottom:16px;}
+  .grid{display:grid; gap:16px;}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:600px){ .grid-4{grid-template-columns:1fr 1fr;} }
+  .stat-card{background:var(--brevium-section-wash); border-radius:14px; padding:16px;}
+  .stat-num{font-size:24px; font-weight:800; color:var(--brevium-crimson-red);}
+  .stat-label{color:var(--brevium-body-gray); font-size:12.5px; margin-top:4px;}
+  .diag-list{display:flex; flex-direction:column; gap:12px; margin-top:24px;}
+  .diag{display:flex; gap:12px; background:var(--brevium-section-wash); border-radius:12px; padding:14px 16px;}
+  .diag .flag{font-size:18px;}
+  .diag .body{color:var(--brevium-body-gray); font-size:13.5px;}
+  .diag .body b{color:var(--brevium-near-black);}
+  .callout{
+    border:1px solid rgba(0,0,0,0.08); border-left:3px solid var(--brevium-crimson-red); border-radius:0 12px 12px 0;
+    padding:14px 16px; color:var(--brevium-near-black); font-size:13.5px; margin-top:16px;
+  }
+  .callout b{color:var(--brevium-crimson-red);}
+</style>
+</head>
+<body>
+
+<div class="announcement-bar">Automation Roadmap · Internal use only</div>
+
+<header class="top">
+  <div class="inner">
+    <div class="eyebrow">Automation Roadmap</div>
+    <h1>Oliver Geary</h1>
+    <div class="sub">Director of Revenue Operations · Brevium</div>
+    <div class="goal-pill">🎯 #1 goal: <b>Grow revenue 36% YoY</b></div>
+    <button class="audit-link" id="openAudit">📊 View Time Audit</button>
+
+    <div class="insights">
+      <div class="insight-card"><span class="num">Insight 1</span>~119 app/context switches per day vs. only ~9 min/day of protected focus time — fragmentation happens inside "open" time, not just between meetings.</div>
+      <div class="insight-card"><span class="num">Insight 2</span>58.8% of all browser visits are to Salesforce, largely driven by one-off opportunity cleanup requests, not planned work.</div>
+      <div class="insight-card"><span class="num">Insight 3</span>Zero of the 39 tracked calendar events were protected build time for the Outlook→Salesforce automation — the #1 quarterly goal had no dedicated time on the calendar.</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="board">
+    <h2>Board</h2>
+    <div class="board-grid" id="board"></div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="auditModal">
+  <div class="modal-box">
+    <button class="modal-close" id="closeAudit">✕</button>
+    <h2>How you actually spend your time</h2>
+    <div class="section-sub">Weekdays, 8:00am–6:30pm · Jun 16 – Jul 3, 2026</div>
+    <div class="grid grid-4">
+      <div class="stat-card"><div class="stat-num">2.0 hrs</div><div class="stat-label">Meetings / day (avg)</div></div>
+      <div class="stat-card"><div class="stat-num">119</div><div class="stat-label">App/context switches per day</div></div>
+      <div class="stat-card"><div class="stat-num">58.8%</div><div class="stat-label">Of all browser visits are Salesforce</div></div>
+      <div class="stat-card"><div class="stat-num">~9 min</div><div class="stat-label">Protected focus time / day on calendar</div></div>
+    </div>
+
+    <h2 style="margin-top:32px;">Key diagnostics</h2>
+    <div class="diag-list">
+      <div class="diag"><div class="flag">🔀</div><div class="body"><b>Fragmentation is high and internal to the day, not just between meetings.</b> ~119 app/context switches per day on the Mac (Chrome ↔ Slack ↔ Claude), against only ~9 min/day of calendar-blocked focus time.</div></div>
+      <div class="diag"><div class="flag">📅</div><div class="body"><b>Meeting load is moderate (2.0 hrs/day) but heavily 1:1-weighted.</b> 21 of 39 tracked events were 1:1s (14.5 hrs), vs. 9 team meetings (11.25 hrs).</div></div>
+      <div class="diag"><div class="flag">📨</div><div class="body"><b>Communication is proactive, not reactive.</b> 67 emails sent vs. 11 received over 30 days; reactive load is concentrated in Slack DMs, not email.</div></div>
+      <div class="diag"><div class="flag">🔁</div><div class="body"><b>The same rollout was being delivered manually, one AE at a time.</b> "New Opportunity Process Preparation | RevOps" ran as 7 separate live meetings across 2.5 weeks.</div></div>
+    </div>
+    <div class="callout">
+      <b>Goal-alignment gap:</b> none of the 39 tracked calendar events were protected build time for the Outlook→Salesforce auto-logging automation — the stated #1 quarterly workflow priority.
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'brevium-automation-roadmap-v1';
+const COLUMNS = ['Suggested', 'To Build', 'In Progress', 'Done'];
+
+const DEFAULT_CARDS = [
+  { id: cid(), title: 'Outlook → Salesforce auto-logging', desc: 'Turn on existing tool (Einstein Activity Capture) so all AE emails auto-log to Salesforce, org-wide.', effort: 'medium', column: 'To Build' },
+  { id: cid(), title: 'Playbook AI assistant (Slack bot)', desc: 'Real-time bot that auto-answers AE questions in Slack using the Opp Playbook.', effort: 'big', column: 'To Build' },
+  { id: cid(), title: '9am / 5pm Slack digest', desc: 'Twice-daily Slack Canvas digest of reminders + unread DMs, with suggested replies.', effort: 'medium', column: 'To Build' },
+  { id: cid(), title: 'Automate weekly Sales Hub refresh', desc: 'Scheduled job auto-refreshes Sales Hub data instead of a manual weekly pull.', effort: 'quick', column: 'To Build' },
+  { id: cid(), title: 'Protected automation build time', desc: 'Recurring calendar block reserved for automation/rollout work.', effort: 'quick', column: 'To Build' },
+  { id: cid(), title: 'Self-serve Opp Playbook', desc: 'Finished FAQ/reference doc for AE stage & process questions — now live.', effort: 'quick', column: 'Done' },
+];
+
+function cid(){ return 'c' + Math.random().toString(36).slice(2, 10); }
+
+function loadCards(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { return JSON.parse(raw); } catch(e) { /* fall through */ }
+  }
+  return DEFAULT_CARDS;
+}
+
+let cards = loadCards();
+
+function saveCards(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+
+function effortLabel(effort){
+  return { quick: 'Quick win', medium: 'Medium lift', big: 'Big build' }[effort] || effort;
+}
+
+function render(){
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  COLUMNS.forEach(colName => {
+    const colCards = cards.filter(c => c.column === colName);
+    const col = document.createElement('div');
+    col.className = 'column';
+    col.dataset.column = colName;
+
+    const title = document.createElement('div');
+    title.className = 'column-title';
+    title.innerHTML = `<span>${colName}</span><span class="column-count">${colCards.length}</span>`;
+    col.appendChild(title);
+
+    const list = document.createElement('div');
+    list.className = 'card-list';
+    colCards.forEach(card => list.appendChild(renderCard(card)));
+    col.appendChild(list);
+
+    if (colName === 'Suggested') {
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-card-btn';
+      addBtn.textContent = '+ Add card';
+      addBtn.addEventListener('click', () => showAddForm(col, list));
+      col.appendChild(addBtn);
+    }
+
+    col.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      col.classList.add('dragover');
+    });
+    col.addEventListener('dragleave', () => col.classList.remove('dragover'));
+    col.addEventListener('drop', (e) => {
+      e.preventDefault();
+      col.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain');
+      const card = cards.find(c => c.id === id);
+      if (card) {
+        card.column = colName;
+        saveCards();
+        render();
+      }
+    });
+
+    board.appendChild(col);
+  });
+}
+
+function renderCard(card){
+  const el = document.createElement('div');
+  el.className = 'kcard';
+  el.draggable = true;
+  el.dataset.id = card.id;
+  el.innerHTML = `
+    <div class="kcard-title">${escapeHtml(card.title)}</div>
+    <div class="kcard-desc">${escapeHtml(card.desc)}</div>
+    <span class="tag effort-${card.effort}">${effortLabel(card.effort)}</span>
+  `;
+  el.addEventListener('dragstart', (e) => {
+    e.dataTransfer.setData('text/plain', card.id);
+    el.classList.add('dragging');
+  });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  return el;
+}
+
+function showAddForm(col, list){
+  if (col.querySelector('.add-form')) return;
+  const form = document.createElement('div');
+  form.className = 'add-form';
+  form.innerHTML = `
+    <input type="text" placeholder="Card name" class="f-title">
+    <input type="text" placeholder="One-line description" class="f-desc">
+    <select class="f-effort">
+      <option value="quick">Quick win</option>
+      <option value="medium">Medium lift</option>
+      <option value="big">Big build</option>
+    </select>
+    <div class="row">
+      <button class="btn-primary f-save">Save</button>
+      <button class="btn-secondary f-cancel">Cancel</button>
+    </div>
+  `;
+  const addBtn = col.querySelector('.add-card-btn');
+  col.insertBefore(form, addBtn);
+
+  form.querySelector('.f-save').addEventListener('click', () => {
+    const title = form.querySelector('.f-title').value.trim();
+    const desc = form.querySelector('.f-desc').value.trim();
+    const effort = form.querySelector('.f-effort').value;
+    if (!title) return;
+    cards.push({ id: cid(), title, desc, effort, column: 'Suggested' });
+    saveCards();
+    render();
+  });
+  form.querySelector('.f-cancel').addEventListener('click', () => form.remove());
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('openAudit').addEventListener('click', () => {
+  document.getElementById('auditModal').classList.add('open');
+});
+document.getElementById('closeAudit').addEventListener('click', () => {
+  document.getElementById('auditModal').classList.remove('open');
+});
+document.getElementById('auditModal').addEventListener('click', (e) => {
+  if (e.target.id === 'auditModal') e.target.classList.remove('open');
+});
+
+render();
+</script>
+
+</body>
+</html>
